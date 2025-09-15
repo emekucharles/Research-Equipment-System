@@ -1,0 +1,236 @@
+# LabGear Rental Protocol
+> A decentralized marketplace for laboratory equipment rentals with tokenized payments on the Stacks blockchain
+
+##  Overview
+LabGear Rental Protocol is a smart contract that enables researchers, institutions, and laboratories to rent and lease scientific equipment securely through blockchain technology. The platform facilitates peer-to-peer equipment sharing with automated payment processing, security deposits, and reputation tracking.
+
+##  Features
+### Core Functionality
+- **Equipment Registration**: Register laboratory equipment with detailed specifications
+- **Rental Management**: Initiate, manage, and complete equipment rentals
+- **Payment Processing**: Automated STX payments with security deposits
+- **Maintenance Mode**: Toggle equipment availability for maintenance
+- **Reputation System**: Track user and owner reputation scores
+- **Performance Analytics**: Monitor equipment utilization and revenue
+
+### Security Features
+- **Access Control**: Owner-only equipment management
+- **Input Validation**: Comprehensive parameter validation
+- **Anti-Self-Rental**: Prevents owners from renting their own equipment
+- **Capacity Limits**: Protection against storage overflow attacks
+
+##  Architecture
+### Data Structures
+
+#### Equipment Registry
+```clarity
+{
+  equipment-display-name: (string-ascii 64),
+  equipment-detailed-description: (string-ascii 256),
+  equipment-owner-principal-address: principal,
+  daily-rental-rate-in-micro-stx: uint,
+  current-equipment-operational-status: uint,
+  equipment-category-classification: (string-ascii 32),
+  equipment-registration-block-height: uint,
+  total-completed-rental-sessions: uint
+}
+```
+
+#### Rental Transaction
+```clarity
+{
+  rented-equipment-unique-identifier: uint,
+  renter-principal-address: principal,
+  rental-period-start-block: uint,
+  rental-period-end-block: uint,
+  total-rental-payment-amount: uint,
+  current-rental-transaction-status: uint,
+  security-deposit-amount-held: uint,
+  accumulated-late-fee-charges: uint
+}
+```
+
+##  Getting Started
+### Prerequisites
+- Stacks wallet (Hiro Wallet, Xverse, etc.)
+- STX tokens for transactions and rentals
+- Clarinet for local development (optional)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-repo/labgear-rental-protocol
+   cd labgear-rental-protocol
+   ```
+
+2. **Install Clarinet (for development)**
+   ```bash
+   curl -L https://github.com/hirosystems/clarinet/releases/download/v1.7.0/clarinet-linux-x64.tar.gz | tar xz
+   ```
+
+3. **Deploy to Testnet/Mainnet**
+   ```bash
+   clarinet deploy --testnet
+   ```
+
+##  Usage Guide
+### For Equipment Owners
+
+#### 1. Register Equipment
+```clarity
+(contract-call? .lab-equipment-rental register-new-laboratory-equipment
+  "High-Performance Microscope"
+  "Zeiss LSM 880 Confocal Microscope with Airyscan technology"
+  u50000000  ;; 50 STX per day in microSTX
+  "Microscopy"
+)
+```
+
+#### 2. Update Rental Rates
+```clarity
+(contract-call? .lab-equipment-rental modify-equipment-daily-rental-rate
+  u1  ;; equipment ID
+  u75000000  ;; new rate: 75 STX per day
+)
+```
+
+#### 3. Toggle Maintenance Mode
+```clarity
+(contract-call? .lab-equipment-rental toggle-equipment-maintenance-operational-mode
+  u1    ;; equipment ID
+  true  ;; enable maintenance
+)
+```
+
+### For Renters
+#### 1. Rent Equipment
+```clarity
+(contract-call? .lab-equipment-rental initiate-new-equipment-rental-transaction
+  u1   ;; equipment ID
+  u7   ;; rental duration: 7 days
+)
+```
+
+#### 2. Return Equipment
+```clarity
+(contract-call? .lab-equipment-rental complete-equipment-return-transaction
+  u1  ;; rental transaction ID
+)
+```
+
+### Query Functions
+#### Check Equipment Details
+```clarity
+(contract-call? .lab-equipment-rental get-equipment-complete-registry-details u1)
+```
+
+#### Verify Equipment Availability
+```clarity
+(contract-call? .lab-equipment-rental verify-equipment-rental-eligibility-status u1)
+```
+
+#### Get User Activity Summary
+```clarity
+(contract-call? .lab-equipment-rental get-user-rental-activity-complete-summary 'SP1234...)
+```
+
+##  Fee Structure
+
+- **Platform Fee**: 5% of rental cost
+- **Security Deposit**: 10% of total rental cost
+- **Late Fees**: Accumulated for overdue rentals (future implementation)
+
+##  Configuration
+### Platform Constants
+```clarity
+(define-constant platform-service-fee-percentage u5)
+(define-constant maximum-equipment-items-per-owner u50)
+(define-constant maximum-rental-transactions-per-user u100)
+(define-constant estimated-blockchain-blocks-per-day u144)
+```
+
+### Equipment Status Codes
+- `1`: Available for rent
+- `2`: Currently rented
+- `3`: Under maintenance
+- `4`: Decommissioned
+
+### Rental Status Codes
+- `1`: Active rental
+- `2`: Completed
+- `3`: Cancelled
+- `4`: Overdue
+
+##  Error Codes
+
+| Code | Error | Description |
+|------|-------|-------------|
+| u100 | `ERR-UNAUTHORIZED-ACCESS-ATTEMPT` | User lacks required permissions |
+| u101 | `ERR-INVALID-EQUIPMENT-OWNERSHIP-VERIFICATION` | Not the equipment owner |
+| u102 | `ERR-EQUIPMENT-RECORD-DOES-NOT-EXIST` | Equipment not found in registry |
+| u103 | `ERR-EQUIPMENT-CURRENTLY-UNAVAILABLE` | Equipment not available for rent |
+| u104 | `ERR-RENTAL-TRANSACTION-RECORD-NOT-FOUND` | Rental transaction not found |
+| u105 | `ERR-RENTAL-STATUS-NOT-ACTIVE` | Rental is not in active state |
+| u106 | `ERR-PAYMENT-AMOUNT-INSUFFICIENT-FUNDS` | Insufficient funds for transaction |
+| u107 | `ERR-RENTAL-PERIOD-HAS-EXPIRED` | Rental period has ended |
+| u108 | `ERR-EQUIPMENT-ALREADY-REGISTERED-ERROR` | Equipment already exists |
+| u109 | `ERR-INVALID-RENTAL-DURATION-SPECIFIED` | Invalid rental duration |
+| u110 | `ERR-TOKEN-TRANSFER-TRANSACTION-FAILED` | STX transfer failed |
+| u111 | `ERR-SELF-RENTAL-NOT-PERMITTED` | Cannot rent own equipment |
+| u112 | `ERR-COLLECTION-STORAGE-CAPACITY-EXCEEDED` | Storage limit exceeded |
+| u113 | `ERR-INVALID-INPUT-PARAMETERS-PROVIDED` | Invalid input parameters |
+
+##  Analytics & Monitoring
+The contract tracks comprehensive analytics:
+
+### Equipment Metrics
+- Total revenue generated
+- Utilization rates
+- Average rental duration
+- Maintenance history
+
+### User Metrics
+- Rental history
+- Total spending
+- Reputation scores
+- Activity patterns
+
+### Platform Metrics
+- Total equipment registered
+- Total transactions processed
+- Platform fees collected
+- Active rentals
+
+##  Security Considerations
+### Access Control
+- Owner-only equipment management functions
+- Renter-only return authorization
+- Deployer-only fee withdrawal
+
+### Input Validation
+- String length validation (1-256 characters)
+- Numeric range validation
+- Existence checks for referenced entities
+
+### Economic Security
+- Security deposits prevent abandonment
+- Platform fees ensure sustainability
+- Capacity limits prevent DoS attacks
+
+##  Development
+### Local Development Setup
+```bash
+# Initialize new Clarinet project
+clarinet new lab-equipment-rental
+cd lab-equipment-rental
+
+# Add the contract
+cp Lab-Equipment-Rental.clar contracts/
+
+# Run tests
+clarinet test
+
+# Deploy locally
+clarinet integrate
+```
